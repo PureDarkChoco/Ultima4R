@@ -3366,16 +3366,18 @@ func clear_session_tiles() -> void:
 
 
 func overlay_at(tile: Vector2i) -> int:
-	## Tile id of an overlay at `tile`, or -1 if none.
+	## Topmost overlay tile id at `tile`, or -1 if none.
+	## Later entries in `_overlays` sit above earlier ones (e.g. horse on ship).
+	var found := -1
 	for item in _overlays:
 		if int(item.x) == tile.x and int(item.y) == tile.y:
-			return int(item.z)
-	return -1
+			found = int(item.z)
+	return found
 
 
 func remove_overlay_at(tile: Vector2i) -> int:
-	## Removes and returns the overlay tile id at `tile`, or -1.
-	for i in _overlays.size():
+	## Removes and returns the topmost overlay tile id at `tile`, or -1.
+	for i in range(_overlays.size() - 1, -1, -1):
 		var item: Vector3i = _overlays[i]
 		if int(item.x) == tile.x and int(item.y) == tile.y:
 			_overlays.remove_at(i)
@@ -3390,6 +3392,12 @@ func add_overlay(tile: Vector2i, tile_id: int) -> void:
 		var item: Vector3i = _overlays[i]
 		if int(item.x) == tile.x and int(item.y) == tile.y:
 			_overlays.remove_at(i)
+	_overlays.append(Vector3i(tile.x, tile.y, tile_id))
+	_rebuild()
+
+
+func push_overlay(tile: Vector2i, tile_id: int) -> void:
+	## Stack an overlay on top of anything already on this cell (horse on frigate).
 	_overlays.append(Vector3i(tile.x, tile.y, tile_id))
 	_rebuild()
 

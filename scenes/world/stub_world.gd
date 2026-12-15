@@ -849,7 +849,14 @@ func _do_xit() -> void:
 		## Persist hull on this world cell so the same ship keeps its damage.
 		_store_ship_hull_at(_tile_pos, GameState.ship_hull)
 		_parked_ship_tile = _tile_pos
-	_map.add_overlay(_tile_pos, leave_tid)
+	## Dismount on a frigate: keep the ship and stack the horse on top.
+	if (
+		_transport == Transport.HORSE
+		and MapView.is_ship_tile(_map.overlay_at(_tile_pos))
+	):
+		_map.push_overlay(_tile_pos, leave_tid)
+	else:
+		_map.add_overlay(_tile_pos, leave_tid)
 	_transport = Transport.FOOT
 	_transport_tile = -1
 	_horse_gallop = false
@@ -1025,6 +1032,11 @@ func _can_move_to(dest: Vector2i) -> bool:
 		var over := _map.overlay_at(dest)
 		if MapView.is_ship_tile(over) or MapView.is_horse_tile(over) or MapView.is_balloon_tile(over):
 			## Ship/horse/balloon tiles are walkable; still need walk-off from previous terrain.
+			return _TileRules.can_walk_off(from_id, dir)
+	## Mounted: may ride onto a frigate overlay, but Board still requires foot.
+	if _transport == Transport.HORSE and _map != null:
+		var ship_over := _map.overlay_at(dest)
+		if MapView.is_ship_tile(ship_over):
 			return _TileRules.can_walk_off(from_id, dir)
 
 	return _TileRules.can_avatar_enter(
