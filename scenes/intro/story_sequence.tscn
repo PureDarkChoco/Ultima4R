@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bdo53w8sflchf"]
 
-[ext_resource type="Script" path="res://scenes/intro/story_sequence.gd" id="1"]
+[ext_resource type="Script" uid="uid://o0lb453hdgh0" path="res://scenes/intro/story_sequence.gd" id="1"]
 
-[node name="StorySequence" type="Control"]
+[node name="StorySequence" type="Control" unique_id=1771743169]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://nvrt7lgqyahc"]
 
-[ext_resource type="Script" path="res://tests/test_dos_save_import.gd" id="1"]
+[ext_resource type="Script" uid="uid://2o5fscyrewm1" path="res://tests/test_dos_save_import.gd" id="1"]
 
-[node name="DosSaveImportTest" type="Node"]
+[node name="DosSaveImportTest" type="Node" unique_id=500042232]
 script = ExtResource("1")

@@ -1,11 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://b3f5kq8ba5pq7"]
 
-[ext_resource type="Script" path="res://scenes/world/archive/stub_world_square_11.gd" id="1"]
-[ext_resource type="Script" path="res://src/map/map_view.gd" id="2"]
-[ext_resource type="Script" path="res://src/ui/party_roster.gd" id="3"]
-[ext_resource type="Script" path="res://src/ui/status_info_bar.gd" id="4"]
+[ext_resource type="Script" uid="uid://boq7u7d7tjn16" path="res://scenes/world/archive/stub_world_square_11.gd" id="1"]
+[ext_resource type="Script" uid="uid://dfmceesrrwh6a" path="res://src/map/map_view.gd" id="2"]
+[ext_resource type="Script" uid="uid://dnd1w4a4d3wxs" path="res://src/ui/party_roster.gd" id="3"]
+[ext_resource type="Script" uid="uid://cr4wytu0tnni" path="res://src/ui/status_info_bar.gd" id="4"]
 
-[node name="StubWorld" type="Control"]
+[node name="StubWorld" type="Control" unique_id=916104964]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -15,7 +15,7 @@ grow_vertical = 2
 focus_mode = 2
 script = ExtResource("1")
 
-[node name="BG" type="ColorRect" parent="."]
+[node name="BG" type="ColorRect" parent="." unique_id=954428493]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -25,7 +25,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.04, 0.035, 0.03, 1)
 
-[node name="RootRow" type="HBoxContainer" parent="."]
+[node name="RootRow" type="HBoxContainer" parent="." unique_id=1281727258]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -34,15 +34,16 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 8
 
-[node name="MapPane" type="Control" parent="RootRow"]
+[node name="MapPane" type="Control" parent="RootRow" unique_id=780233582]
+custom_minimum_size = Vector2(720, 720)
 clip_contents = true
 layout_mode = 2
-custom_minimum_size = Vector2(720, 720)
 size_flags_horizontal = 0
 size_flags_vertical = 3
 
-[node name="MapView" type="TextureRect" parent="RootRow/MapPane"]
+[node name="MapView" type="TextureRect" parent="RootRow/MapPane" unique_id=1953701547]
 unique_name_in_owner = true
+texture_filter = 1
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -50,66 +51,64 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture_filter = 1
 expand_mode = 1
 stretch_mode = 5
 script = ExtResource("2")
 
-[node name="RightPane" type="VBoxContainer" parent="RootRow"]
-layout_mode = 2
+[node name="RightPane" type="VBoxContainer" parent="RootRow" unique_id=2014280489]
 custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 8
 
-[node name="StatusFrame" type="PanelContainer" parent="RootRow/RightPane"]
+[node name="StatusFrame" type="PanelContainer" parent="RootRow/RightPane" unique_id=1430420265]
 layout_mode = 2
-size_flags_vertical = 0
 size_flags_horizontal = 3
+size_flags_vertical = 0
 
-[node name="StatusMargin" type="MarginContainer" parent="RootRow/RightPane/StatusFrame"]
+[node name="StatusMargin" type="MarginContainer" parent="RootRow/RightPane/StatusFrame" unique_id=1083178875]
 layout_mode = 2
 theme_override_constants/margin_left = 10
 theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 8
 
-[node name="PartyRoster" type="VBoxContainer" parent="RootRow/RightPane/StatusFrame/StatusMargin"]
+[node name="PartyRoster" type="VBoxContainer" parent="RootRow/RightPane/StatusFrame/StatusMargin" unique_id=1660499399]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 1
 script = ExtResource("3")
 
-[node name="InfoBar" type="PanelContainer" parent="RootRow/RightPane"]
+[node name="InfoBar" type="PanelContainer" parent="RootRow/RightPane" unique_id=1750482934]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 0
 script = ExtResource("4")
 
-[node name="MessageFrame" type="PanelContainer" parent="RootRow/RightPane"]
+[node name="MessageFrame" type="PanelContainer" parent="RootRow/RightPane" unique_id=1045342938]
 layout_mode = 2
 size_flags_vertical = 3
-size_flags_stretch_ratio = 1.0
 
-[node name="MessageMargin" type="MarginContainer" parent="RootRow/RightPane/MessageFrame"]
+[node name="MessageMargin" type="MarginContainer" parent="RootRow/RightPane/MessageFrame" unique_id=799054980]
 layout_mode = 2
 theme_override_constants/margin_left = 14
 theme_override_constants/margin_top = 14
 theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 14
 
-[node name="MessageVBox" type="VBoxContainer" parent="RootRow/RightPane/MessageFrame/MessageMargin"]
+[node name="MessageVBox" type="VBoxContainer" parent="RootRow/RightPane/MessageFrame/MessageMargin" unique_id=1442581645]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="MessageTitle" type="Label" parent="RootRow/RightPane/MessageFrame/MessageMargin/MessageVBox"]
+[node name="MessageTitle" type="Label" parent="RootRow/RightPane/MessageFrame/MessageMargin/MessageVBox" unique_id=1976549857]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.85, 1.0, 1)
+theme_override_colors/font_color = Color(0.75, 0.85, 1, 1)
 text = "Message"
 
-[node name="CmdLine" type="Label" parent="RootRow/RightPane/MessageFrame/MessageMargin/MessageVBox"]
+[node name="CmdLine" type="Label" parent="RootRow/RightPane/MessageFrame/MessageMargin/MessageVBox" unique_id=1416133847]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
@@ -117,7 +116,7 @@ theme_override_colors/font_color = Color(0.91, 0.9, 0.82, 1)
 theme_override_font_sizes/font_size = 15
 autowrap_mode = 3
 
-[node name="Hint" type="Label" parent="RootRow/RightPane/MessageFrame/MessageMargin/MessageVBox"]
+[node name="Hint" type="Label" parent="RootRow/RightPane/MessageFrame/MessageMargin/MessageVBox" unique_id=667731799]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.65, 0.85, 1)

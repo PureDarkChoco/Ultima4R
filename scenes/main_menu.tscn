@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dlmevivvgkwtx"]
 
-[ext_resource type="Script" path="res://scenes/main_menu.gd" id="1"]
+[ext_resource type="Script" uid="uid://dux044sxikvwd" path="res://scenes/main_menu.gd" id="1"]
 
-[node name="MainMenu" type="Control"]
+[node name="MainMenu" type="Control" unique_id=1518389069]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,7 +11,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
 
-[node name="ColorRect" type="ColorRect" parent="."]
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1518715794]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,8 +20,9 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 1)
 
-[node name="IntroView" type="TextureRect" parent="."]
+[node name="IntroView" type="TextureRect" parent="." unique_id=968050520]
 unique_name_in_owner = true
+texture_filter = 1
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -31,10 +32,10 @@ grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-texture_filter = 1
 
-[node name="TextBlock" type="Control" parent="."]
+[node name="TextBlock" type="Control" parent="." unique_id=1228628605]
 unique_name_in_owner = true
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -42,67 +43,64 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="Tagline" type="Label" parent="TextBlock" unique_id=2048154654]
+unique_name_in_owner = true
+layout_mode = 0
+
+[node name="OptionsHead" type="Label" parent="TextBlock" unique_id=266745284]
+unique_name_in_owner = true
+layout_mode = 0
+
+[node name="ReturnView" type="Button" parent="TextBlock" unique_id=840720394]
+unique_name_in_owner = true
+layout_mode = 0
+flat = true
+alignment = 0
+
+[node name="Journey" type="Button" parent="TextBlock" unique_id=1147345034]
+unique_name_in_owner = true
+layout_mode = 0
+flat = true
+alignment = 0
+
+[node name="NewGame" type="Button" parent="TextBlock" unique_id=972296433]
+unique_name_in_owner = true
+layout_mode = 0
+flat = true
+alignment = 0
+
+[node name="Transport" type="Button" parent="TextBlock" unique_id=739482074]
+unique_name_in_owner = true
+layout_mode = 0
+flat = true
+alignment = 0
+
+[node name="Language" type="Button" parent="TextBlock" unique_id=287318751]
+unique_name_in_owner = true
+layout_mode = 0
+flat = true
+alignment = 0
+
+[node name="Licenses" type="Button" parent="TextBlock" unique_id=865488035]
+unique_name_in_owner = true
+layout_mode = 0
+flat = true
+alignment = 0
+
+[node name="Quit" type="Button" parent="TextBlock" unique_id=421190633]
+unique_name_in_owner = true
+layout_mode = 0
+flat = true
+alignment = 0
+
+[node name="Copyright" type="Label" parent="TextBlock" unique_id=808029018]
+unique_name_in_owner = true
+layout_mode = 0
+
+[node name="Hint" type="Label" parent="." unique_id=2114982530]
+unique_name_in_owner = true
 visible = false
-
-[node name="Tagline" type="Label" parent="TextBlock"]
-unique_name_in_owner = true
-layout_mode = 0
-mouse_filter = 2
-
-[node name="OptionsHead" type="Label" parent="TextBlock"]
-unique_name_in_owner = true
-layout_mode = 0
-mouse_filter = 2
-
-[node name="ReturnView" type="Button" parent="TextBlock"]
-unique_name_in_owner = true
-layout_mode = 0
-flat = true
-alignment = 0
-
-[node name="Journey" type="Button" parent="TextBlock"]
-unique_name_in_owner = true
-layout_mode = 0
-flat = true
-alignment = 0
-
-[node name="NewGame" type="Button" parent="TextBlock"]
-unique_name_in_owner = true
-layout_mode = 0
-flat = true
-alignment = 0
-
-[node name="Transport" type="Button" parent="TextBlock"]
-unique_name_in_owner = true
-layout_mode = 0
-flat = true
-alignment = 0
-
-[node name="Language" type="Button" parent="TextBlock"]
-unique_name_in_owner = true
-layout_mode = 0
-flat = true
-alignment = 0
-
-[node name="Licenses" type="Button" parent="TextBlock"]
-unique_name_in_owner = true
-layout_mode = 0
-flat = true
-alignment = 0
-
-[node name="Quit" type="Button" parent="TextBlock"]
-unique_name_in_owner = true
-layout_mode = 0
-flat = true
-alignment = 0
-
-[node name="Copyright" type="Label" parent="TextBlock"]
-unique_name_in_owner = true
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Hint" type="Label" parent="."]
-unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -114,5 +112,3 @@ offset_right = -16.0
 grow_horizontal = 2
 grow_vertical = 0
 horizontal_alignment = 1
-mouse_filter = 2
-visible = false
