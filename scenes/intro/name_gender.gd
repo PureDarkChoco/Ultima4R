@@ -50,7 +50,11 @@ func _ready() -> void:
 	_hangul.max_length = 16
 	set_process_input(true)
 	set_process(false)
-	UiTheme.apply_root(self)
+	## Embedded in MainMenu frame: do not full-rect the root — begin_* places us.
+	if _embedded:
+		UiTheme.apply_cursors()
+	else:
+		UiTheme.apply_root(self)
 	## Name/sex picker is a choice form — sword regardless of pointer position.
 	UiTheme.set_menu_cursor(true)
 	if _bg:
@@ -360,11 +364,19 @@ func begin_import_embedded(frame_rect: Rect2) -> void:
 func set_embed_rect(frame_rect: Rect2) -> void:
 	if not _embedded:
 		return
+	## Absolute placement in MainMenu coords (map-frame inner rect).
+	## Explicit offsets — position/size alone can lose to leftover full-rect anchors.
 	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	anchor_left = 0.0
+	anchor_top = 0.0
 	anchor_right = 0.0
 	anchor_bottom = 0.0
-	position = frame_rect.position
-	size = frame_rect.size
+	grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	grow_vertical = Control.GROW_DIRECTION_BEGIN
+	offset_left = frame_rect.position.x
+	offset_top = frame_rect.position.y
+	offset_right = frame_rect.position.x + frame_rect.size.x
+	offset_bottom = frame_rect.position.y + frame_rect.size.y
 	custom_minimum_size = frame_rect.size
 	## Frame fills; panel sizes to content and is centered (no scroll bar).
 	if _center:

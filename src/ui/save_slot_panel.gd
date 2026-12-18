@@ -57,6 +57,7 @@ var _mode: int = Mode.SAVE
 var _class_tiles: Array[Texture2D] = []
 var _embedded := false
 var _embed_rect := Rect2()
+var _title_override_key := ""
 signal slot_activated(slot_index: int)
 
 ## Live embed metrics (scaled so 4 slots fill frame height).
@@ -107,10 +108,11 @@ func mode() -> int:
 	return _mode
 
 
-func open_panel(p_mode: int = Mode.SAVE, default_cursor: int = 0) -> void:
+func open_panel(p_mode: int = Mode.SAVE, default_cursor: int = 0, title_key: String = "") -> void:
 	_cache_class_tiles()
 	_tile_aspect = MapView.display_aspect()
 	_mode = p_mode
+	_title_override_key = title_key
 	_embedded = false
 	_embed_rect = Rect2()
 	_cursor = clampi(default_cursor, 0, SLOT_COUNT - 1)
@@ -122,10 +124,11 @@ func open_panel(p_mode: int = Mode.SAVE, default_cursor: int = 0) -> void:
 
 
 ## Show the slot list inside `rect` (main-menu map frame) — no modal backdrop.
-func open_embedded(p_mode: int, rect: Rect2, default_cursor: int = 0) -> void:
+func open_embedded(p_mode: int, rect: Rect2, default_cursor: int = 0, title_key: String = "") -> void:
 	_cache_class_tiles()
 	_tile_aspect = MapView.display_aspect()
 	_mode = p_mode
+	_title_override_key = title_key
 	_embedded = true
 	_embed_rect = _snap_rect(rect)
 	_cursor = clampi(default_cursor, 0, SLOT_COUNT - 1)
@@ -147,6 +150,7 @@ func set_embed_rect(rect: Rect2) -> void:
 func close_panel() -> void:
 	visible = false
 	_embedded = false
+	_title_override_key = ""
 
 
 func cursor() -> int:
@@ -516,7 +520,9 @@ func _build() -> void:
 
 
 func _refresh_rows() -> void:
-	var title_key := "load_title" if _mode == Mode.LOAD else "save_title"
+	var title_key := _title_override_key
+	if title_key.is_empty():
+		title_key = "load_title" if _mode == Mode.LOAD else "save_title"
 	_title.text = Locale.t(title_key)
 	_title.visible = not _embedded
 	for i in SLOT_COUNT:

@@ -44,6 +44,7 @@
 
 **최근 완료 (2026-10-12) — v1.1.1:**
 - [x] 앱 버전 **1.1.1** (프로젝트 · 타이틀 표시 · macOS/Windows export · 7z 배포)
+- [x] 앱 버전 **1.3.0** (프로젝트 · 타이틀 표시 · macOS/Windows/Linux export · 7z 배포)
 - [x] DOS `PARTY.SAV` 가져오기 — 영문 ASCII / 한글(NSM53 Johab) 자동 구분 · 심연 칸 좌표 폴백
 - [x] 승리 후 솔로 모드: 매 턴 필드(불·용암·독·수면) 위 전원 적용
 - [x] 한글 시작 메뉴: 마우스·게임패드 진입 시에도 `R)` 단축키 접두어 표시
@@ -420,6 +421,8 @@
 - [x] `✅` v1.0.0 내보내기 (macOS / Windows / Linux · 7z 50MB 분할)
 - [x] `✅` v1.1.0 내보내기 (macOS / Windows / Linux · 7z 50MB 분할)
 - [x] `✅` v1.1.1 내보내기 (macOS / Windows / Linux · 7z 50MB 분할)
+- [x] `✅` v1.2.0 내보내기 (macOS / Windows / Linux · 7z 50MB 분할)
+- [x] `✅` v1.3.0 내보내기 (macOS / Windows / Linux · 7z 50MB 분할)
 - [x] `✅` About / README 출처 (xu4 · AppleWin · u4graphics · DOS/Apple II 데이터 미배포)
 - [x] `✅` 루트 `LICENSE` + 서드파티 고지 (xu4 GPL-3 · AppleWin GPL-2+ · libhangul LGPL)
 - [x] `✅` 빌드/배포 노트 (GOG DOS 데이터 · 선택 Apple II Program `.dsk` 안내) — README 「플레이하려면」

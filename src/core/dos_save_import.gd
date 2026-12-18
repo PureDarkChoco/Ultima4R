@@ -60,13 +60,65 @@ static func import_from_data_dir(dir_path: String) -> Dictionary:
 
 static func detect_edition(bytes: PackedByteArray) -> String:
 	## Korean DOS patch writes Johab syllables in the 16-byte name fields.
+	## Only inspect active members — unused slots often hold junk high bytes that
+	## falsely match Johab bit patterns and would mis-label English PARTY.SAV.
 	if bytes.size() != PARTY_BYTES:
 		return EDITION_EN
-	for i in PLAYER_COUNT:
+	var members := _u16(bytes, 0x1D8)
+	if members < 1 or members > PLAYER_COUNT:
+		members = 1
+	for i in members:
 		var name_bytes := _player_name_bytes(bytes, 8 + i * PLAYER_BYTES)
 		if _name_has_johab_hangul(name_bytes):
 			return EDITION_KO
 	return EDITION_EN
+
+
+static func detect_install_edition(dir_path: String) -> String:
+	## NSM53 Korean DOS replaces town talk (.TLK) with Johab Hangul.
+	## English installs keep ASCII talk — use that, not PARTY.SAV, so a polluted
+	## save cannot keep forcing Johab exports into an English game folder.
+	var root := dir_path.strip_edges()
+	if root.is_empty() or not DirAccess.dir_exists_absolute(root):
+		return EDITION_EN
+	var dir := DirAccess.open(root)
+	if dir == null:
+		return EDITION_EN
+	var saw_tlk := false
+	dir.list_dir_begin()
+	var fname := dir.get_next()
+	while not fname.is_empty():
+		if not dir.current_is_dir() and fname.to_lower().ends_with(".tlk"):
+			saw_tlk = true
+			var bytes := FileAccess.get_file_as_bytes(root.path_join(fname))
+			if _bytes_have_johab_run(bytes, 2):
+				dir.list_dir_end()
+				return EDITION_KO
+		fname = dir.get_next()
+	dir.list_dir_end()
+	## TLK present and all ASCII → English install.
+	if saw_tlk:
+		return EDITION_EN
+	## Bare folder (tests / incomplete): fall back to PARTY.SAV name encoding.
+	var party_path := _file_in_dir(root, "PARTY.SAV")
+	if party_path.is_empty():
+		return EDITION_EN
+	return detect_edition(FileAccess.get_file_as_bytes(party_path))
+
+
+static func _bytes_have_johab_run(bytes: PackedByteArray, need: int) -> bool:
+	var i := 0
+	while i + 1 < bytes.size():
+		var run := 0
+		while i + 1 < bytes.size():
+			if _johab_syllable(int(bytes[i]), int(bytes[i + 1])).is_empty():
+				break
+			run += 1
+			i += 2
+		if run >= need:
+			return true
+		i += 1
+	return false
 
 
 static func parse_party(bytes: PackedByteArray) -> Dictionary:
@@ -512,12 +564,25 @@ static func _decode_player_name(name_bytes: PackedByteArray, edition: String) ->
 
 
 static func _name_has_johab_hangul(name_bytes: PackedByteArray) -> bool:
+	## Same walk as _decode_johab_name: aligned pairs, ASCII letters allowed.
+	## Overlapping pair scans on random junk almost always false-trigger KO.
 	var i := 0
-	while i + 1 < name_bytes.size():
-		if not _johab_syllable(int(name_bytes[i]), int(name_bytes[i + 1])).is_empty():
-			return true
-		i += 1
-	return false
+	var found := false
+	while i < name_bytes.size():
+		var b := int(name_bytes[i])
+		if b == 0:
+			break
+		if i + 1 < name_bytes.size():
+			var syl := _johab_syllable(b, int(name_bytes[i + 1]))
+			if not syl.is_empty():
+				found = true
+				i += 2
+				continue
+		if b >= 32 and b < 127:
+			i += 1
+			continue
+		return false
+	return found
 
 
 static func _decode_johab_name(name_bytes: PackedByteArray) -> String:

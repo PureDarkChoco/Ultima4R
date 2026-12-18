@@ -1025,6 +1025,76 @@ const _T := {
 		"en_us": "Common",
 		"ko": "공통",
 	},
+	"options_tab_transfer": {
+		"en_u4": "Transfer",
+		"en_us": "Transfer",
+		"ko": "전송",
+	},
+	"esc_options_transfer_import": {
+		"en_u4": "Import",
+		"en_us": "Import",
+		"ko": "가져오기",
+	},
+	"esc_options_transfer_export": {
+		"en_u4": "Export",
+		"en_us": "Export",
+		"ko": "내보내기",
+	},
+	"esc_options_transfer_action": {
+		"en_u4": "Select…",
+		"en_us": "Select…",
+		"ko": "선택…",
+	},
+	"dos_export_summary": {
+		"en_u4": "Export this record unto the linked game?\n\nDestination: %s\nName: %s\nCalling: %s\nLevel: %s   Gold: %s\nMoves: %s\n\nThe classic save shall be overwritten.",
+		"en_us": "Export this save to the linked game?\n\nDestination: %s\nName: %s\nClass: %s\nLevel: %s   Gold: %s\nTurns: %s\n\nThe classic save will be overwritten.",
+		"ko": "연동된 게임으로 이 저장을 내보내겠습니까?\n\n대상: %s\n이름: %s\n직업: %s\n레벨: %s   골드: %s\n플레이 턴: %s\n\n기존 클래식 저장 파일을 덮어씁니다.",
+	},
+	"dos_export_none": {
+		"en_u4": "No Ultima IV DOS data path hath been set.\nChoose it under Options → Common.",
+		"en_us": "No Ultima IV DOS data folder is set.\nChoose it in Options → Common.",
+		"ko": "Ultima IV DOS 데이터 폴더가 지정되지 않았다.\n옵션 → 공통에서 지정하라.",
+	},
+	"dos_export_failed": {
+		"en_u4": "The DOS save could not be written.",
+		"en_us": "The DOS save could not be written.",
+		"ko": "DOS 저장 파일을 쓰지 못했다.",
+	},
+	"dos_export_saved": {
+		"en_u4": "The record hath been exported unto DOS.",
+		"en_us": "The save was exported to DOS.",
+		"ko": "DOS로 저장을 내보냈다.",
+	},
+	"apple2_export_saved": {
+		"en_u4": "The record hath been exported unto Apple II.",
+		"en_us": "The save was exported to Apple II.",
+		"ko": "Apple II로 저장을 내보냈다.",
+	},
+	"apple2_export_failed": {
+		"en_u4": "The Apple II save could not be written.",
+		"en_us": "The Apple II save could not be written.",
+		"ko": "Apple II 저장 파일을 쓰지 못했다.",
+	},
+	"transfer_result_ok": {
+		"en_u4": "OK",
+		"en_us": "OK",
+		"ko": "확인",
+	},
+	"transfer_export_pick_slot": {
+		"en_u4": "Choose which remake save to export.",
+		"en_us": "Choose which remake save to export.",
+		"ko": "내보낼 리메이크 저장 슬롯을 고르라.",
+	},
+	"transfer_export_no_slot": {
+		"en_u4": "No remake save exists to export.",
+		"en_us": "No remake save exists to export.",
+		"ko": "내보낼 리메이크 저장이 없다.",
+	},
+	"transfer_import_title_only": {
+		"en_u4": "Return to the title menu Options → Transfer to import or export a classic save.",
+		"en_us": "Return to the title menu Options → Transfer to import or export a classic save.",
+		"ko": "클래식 저장 가져오기/내보내기는 시작 메뉴 옵션 → 전송에서 하라.",
+	},
 	"esc_options_graphics": {
 		"en_u4": "Tile Set",
 		"en_us": "Tile Set",

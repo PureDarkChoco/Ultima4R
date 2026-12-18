@@ -10939,7 +10939,15 @@ func _ensure_options_panel() -> void:
 	_options_panel = _OptionsPanel.new()
 	_options_panel.name = "OptionsPanel"
 	_options_panel.back_requested.connect(func() -> void: _close_options_panel(true))
+	_options_panel.import_requested.connect(_on_options_transfer_title_only)
+	_options_panel.export_requested.connect(_on_options_transfer_title_only)
 	add_child(_options_panel)
+
+
+func _on_options_transfer_title_only() -> void:
+	## Classic Import/Export needs the title-menu save list and name form.
+	_close_options_panel(false)
+	_push_message(Locale.t("transfer_import_title_only"), false)
 
 
 func _esc_menu_is_open() -> bool:

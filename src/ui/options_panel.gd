@@ -5,8 +5,10 @@ extends Control
 ## Up/down selects a row, left/right changes its value, and Tab/LB/RB changes tabs.
 
 signal back_requested
+signal import_requested
+signal export_requested
 
-enum Tab { LANGUAGE, GRAPHICS, SOUND, GAME, COMMON }
+enum Tab { LANGUAGE, GRAPHICS, SOUND, GAME, COMMON, TRANSFER }
 enum Item {
 	LANGUAGE,
 	HANGUL_KEYBOARD,
@@ -21,19 +23,21 @@ enum Item {
 	APPLE2_BRITANNIA_PATH,
 	COMBAT_STYLE,
 	GAMEPAD,
+	TRANSFER_IMPORT,
+	TRANSFER_EXPORT,
 	BACK,
 	TAB_BAR,
 }
 
-const TAB_COUNT := 5
-const ITEM_COUNT := 13
+const TAB_COUNT := 6
+const ITEM_COUNT := 15
 const COL_TEXT := Color(0.91, 0.9, 0.82, 1)
 const COL_ACCENT := Color(0.95, 0.85, 0.45, 1)
 const COL_CURSOR := Color(0.22, 0.42, 0.82, 0.55)
 const COL_CURSOR_EDGE := Color(0.38, 0.58, 0.82, 0.72)
 const FONT_SIZE := 14
 const ROW_H := 28
-const PANEL_W := 610.0
+const PANEL_W := 680.0
 
 var _backdrop: ColorRect
 var _center: CenterContainer
@@ -70,6 +74,7 @@ var _tab_cursors: Array[int] = [
 	Item.SFX,
 	Item.COMBAT_STYLE,
 	Item.DOS_PATH,
+	Item.TRANSFER_IMPORT,
 ]
 var _embedded := false
 var _embed_rect := Rect2()
@@ -222,6 +227,17 @@ func refresh() -> void:
 	_sync_cursor()
 
 
+func set_row_note(item: int, locale_key: String) -> void:
+	## Show a one-shot status on a Transfer (or path) row value cell.
+	if locale_key.is_empty():
+		_path_note.erase(item)
+	else:
+		_path_note[item] = locale_key
+	if visible:
+		_refresh_labels()
+		_sync_cursor()
+
+
 func _persist_option_prefs() -> bool:
 	## Main-menu Options seed new games. In-play Options stay on the slot only.
 	return _embedded
@@ -272,6 +288,12 @@ func cycle_current(delta: int = 1) -> void:
 			if _britannia_locked():
 				return
 			_open_britannia_dialog()
+			return
+		Item.TRANSFER_IMPORT:
+			import_requested.emit()
+			return
+		Item.TRANSFER_EXPORT:
+			export_requested.emit()
 			return
 		Item.COMBAT_STYLE:
 			GameState.cycle_combat_style(persist)
@@ -554,6 +576,7 @@ func _refresh_labels() -> void:
 		"options_tab_sound",
 		"options_tab_game",
 		"options_tab_common",
+		"options_tab_transfer",
 	]
 	for i in TAB_COUNT:
 		_tab_buttons[i].text = Locale.t(tab_keys[i])
@@ -625,6 +648,8 @@ func _item_name_text(index: int) -> String:
 		"esc_options_apple2_britannia_path",
 		"esc_options_combat_style",
 		"esc_options_gamepad",
+		"esc_options_transfer_import",
+		"esc_options_transfer_export",
 	]
 	return Locale.t(keys[index]) if index >= 0 and index < keys.size() else ""
 
@@ -678,6 +703,10 @@ func _item_value_text(index: int) -> String:
 			return Locale.t("esc_options_combat_" + GameState.get_combat_style())
 		Item.GAMEPAD:
 			return Locale.t("esc_options_gamepad_" + GamepadSettings.layout_id())
+		Item.TRANSFER_IMPORT:
+			return Locale.t("esc_options_transfer_action")
+		Item.TRANSFER_EXPORT:
+			return Locale.t("esc_options_transfer_action")
 	return ""
 
 
@@ -799,6 +828,7 @@ func _item_name_key(index: int) -> String:
 		"esc_options_music", "esc_options_background_audio", "esc_options_dos_path",
 		"esc_options_apple2_program_path", "esc_options_apple2_britannia_path",
 		"esc_options_combat_style", "esc_options_gamepad",
+		"esc_options_transfer_import", "esc_options_transfer_export",
 	]
 	return keys[index]
 
@@ -822,6 +852,8 @@ func _tab_items(tab: int) -> Array[int]:
 			return [Item.SFX, Item.MUSIC, Item.BACKGROUND_AUDIO]
 		Tab.GAME:
 			return [Item.COMBAT_STYLE, Item.GAMEPAD]
+		Tab.TRANSFER:
+			return [Item.TRANSFER_IMPORT, Item.TRANSFER_EXPORT]
 		_:
 			return [
 				Item.DOS_PATH,

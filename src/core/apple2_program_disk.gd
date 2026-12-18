@@ -133,6 +133,82 @@ static func read_prodos_named(path: String, wanted: String) -> PackedByteArray:
 	return bytes
 
 
+static func write_prodos_named(path: String, wanted: String, data: PackedByteArray) -> bool:
+	## Overwrite an existing ProDOS file in place when the new payload fits.
+	var want := wanted.strip_edges().to_upper()
+	if path.is_empty() or want.is_empty() or data.is_empty():
+		return false
+	var meta := _prodos_image_meta(path)
+	if meta.is_empty():
+		return false
+	var image: PackedByteArray = meta["image"]
+	var best := {"rank": -1}
+	_prodos_find_named_meta(image, 2, "", want, best, {})
+	if int(best.get("rank", -1)) < 0:
+		return false
+	var key := int(best.get("key", 0))
+	var storage := int(best.get("storage", 0))
+	var eof := int(best.get("eof", 0))
+	var dir_block := int(best.get("dir_block", 0))
+	var entry_off := int(best.get("entry_off", 0))
+	if key <= 0 or eof <= 0 or data.size() > eof:
+		return false
+	if not _write_prodos_file(image, key, storage, data, eof):
+		return false
+	## Shrink or keep EOF in the directory entry.
+	if dir_block > 0 and entry_off > 0:
+		var off := dir_block * PRODOS_BLOCK + entry_off
+		if off + 0x18 <= image.size():
+			image[off + 0x15] = data.size() & 0xFF
+			image[off + 0x16] = (data.size() >> 8) & 0xFF
+			image[off + 0x17] = (data.size() >> 16) & 0xFF
+	return _write_prodos_image(path, image, meta)
+
+
+static func write_catalog_file(path: String, wanted: String, payload: PackedByteArray) -> bool:
+	## Overwrite a DOS 3.3 catalog file, preserving its 4-byte binary load header.
+	var want := wanted.strip_edges().to_upper()
+	if path.is_empty() or want.is_empty() or payload.is_empty():
+		return false
+	var dsk := _read_dsk(path)
+	if dsk.is_empty():
+		return false
+	var start_t := -1
+	var start_s := -1
+	for row in _catalog_files(dsk):
+		if str(row["name"]).strip_edges().to_upper() != want:
+			continue
+		start_t = int(row["t"])
+		start_s = int(row["s"])
+		break
+	if start_t < 0:
+		return false
+	var raw := _read_dos33_file(dsk, start_t, start_s)
+	if raw.size() < 4:
+		return false
+	var load0 := int(raw[0])
+	var load1 := int(raw[1])
+	var new_raw := PackedByteArray()
+	new_raw.append(load0)
+	new_raw.append(load1)
+	new_raw.append(payload.size() & 0xFF)
+	new_raw.append((payload.size() >> 8) & 0xFF)
+	new_raw.append_array(payload)
+	## Fit into the existing sector chain (old file bytes including header).
+	var capacity := raw.size()
+	if new_raw.size() > capacity:
+		return false
+	while new_raw.size() < capacity:
+		new_raw.append(0)
+	if not _write_dos33_file(dsk, start_t, start_s, new_raw):
+		return false
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_buffer(dsk)
+	f.close()
+	return true
+
 static func _prodos_header_at(path: String, data_off: int, data_len: int) -> bool:
 	if data_len < PRODOS_BLOCK * 3 or data_len % PRODOS_BLOCK != 0:
 		return false
@@ -539,6 +615,17 @@ static func _prodos_find_named(
 	best: Dictionary,
 	seen: Dictionary
 ) -> void:
+	_prodos_find_named_meta(image, start, dir_name, want, best, seen)
+
+
+static func _prodos_find_named_meta(
+	image: PackedByteArray,
+	start: int,
+	dir_name: String,
+	want: String,
+	best: Dictionary,
+	seen: Dictionary
+) -> void:
 	var first := _block_at(image, start)
 	if first.is_empty() or seen.has(start):
 		return
@@ -575,7 +662,7 @@ static func _prodos_find_named(
 			var key := int(block[off + 0x11]) | (int(block[off + 0x12]) << 8)
 			var eof := int(block[off + 0x15]) | (int(block[off + 0x16]) << 8) | (int(block[off + 0x17]) << 16)
 			if ftype == 0x0F and storage == 0x0D:
-				_prodos_find_named(image, key, name.to_upper(), want, best, seen)
+				_prodos_find_named_meta(image, key, name.to_upper(), want, best, seen)
 				continue
 			if name.to_upper() != want or eof <= 0:
 				continue
@@ -587,8 +674,166 @@ static func _prodos_find_named(
 				continue
 			best["rank"] = rank
 			best["bytes"] = raw
+			best["key"] = key
+			best["storage"] = storage
+			best["eof"] = eof
+			best["dir_block"] = bnum
+			best["entry_off"] = off
 		header = false
 		bnum = nxt
+
+
+static func _write_prodos_file(
+	image: PackedByteArray,
+	key: int,
+	storage: int,
+	data: PackedByteArray,
+	eof_capacity: int
+) -> bool:
+	if data.size() > eof_capacity or key <= 0:
+		return false
+	var padded := data.duplicate()
+	while padded.size() < eof_capacity:
+		padded.append(0)
+	if storage == 1:
+		var off := key * PRODOS_BLOCK
+		if off + padded.size() > image.size() or padded.size() > PRODOS_BLOCK:
+			return false
+		for i in padded.size():
+			image[off + i] = padded[i]
+		return true
+	if storage == 2:
+		return _write_prodos_index(image, key, padded)
+	if storage == 3:
+		return _write_prodos_tree(image, key, padded)
+	return false
+
+
+static func _write_prodos_index(image: PackedByteArray, index_block: int, data: PackedByteArray) -> bool:
+	var idx_off := index_block * PRODOS_BLOCK
+	if idx_off + PRODOS_BLOCK > image.size():
+		return false
+	var remaining := data.size()
+	var pos := 0
+	var i := 0
+	while remaining > 0 and i < 256:
+		var bn := int(image[idx_off + i]) | (int(image[idx_off + 256 + i]) << 8)
+		var chunk := mini(remaining, PRODOS_BLOCK)
+		if bn == 0:
+			return false
+		var data_off := bn * PRODOS_BLOCK
+		if data_off + chunk > image.size():
+			return false
+		for j in chunk:
+			image[data_off + j] = data[pos + j]
+		pos += chunk
+		remaining -= chunk
+		i += 1
+	return remaining == 0
+
+
+static func _write_prodos_tree(image: PackedByteArray, master: int, data: PackedByteArray) -> bool:
+	var master_off := master * PRODOS_BLOCK
+	if master_off + PRODOS_BLOCK > image.size():
+		return false
+	var remaining := data.size()
+	var pos := 0
+	var i := 0
+	while remaining > 0 and i < 256:
+		var bn := int(image[master_off + i]) | (int(image[master_off + 256 + i]) << 8)
+		var chunk := mini(remaining, 256 * PRODOS_BLOCK)
+		if bn == 0:
+			return false
+		var part := data.slice(pos, pos + chunk)
+		if not _write_prodos_index(image, bn, part):
+			return false
+		pos += chunk
+		remaining -= chunk
+		i += 1
+	return remaining == 0
+
+
+static func _prodos_image_meta(path: String) -> Dictionary:
+	if path.is_empty() or not FileAccess.file_exists(path):
+		return {}
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return {}
+	var raw := f.get_buffer(int(f.get_length()))
+	f.close()
+	if raw.size() < PRODOS_BLOCK * 3:
+		return {}
+	if raw.size() >= 4 and raw.slice(0, 4).get_string_from_ascii() == "2IMG":
+		var header := int(raw[8]) | (int(raw[9]) << 8)
+		var data_off := _u32(raw, 24)
+		var data_len := _u32(raw, 28)
+		if data_off < header or data_len <= 0 or data_off + data_len > raw.size():
+			return {}
+		var body := raw.slice(data_off, data_off + data_len)
+		if not _is_prodos_volume(body):
+			return {}
+		return {"image": body, "raw": raw, "data_off": data_off, "twoimg": true}
+	if _is_prodos_volume(raw):
+		return {"image": raw, "raw": raw, "data_off": 0, "twoimg": false}
+	return {}
+
+
+static func _write_prodos_image(path: String, image: PackedByteArray, meta: Dictionary) -> bool:
+	var raw: PackedByteArray = meta.get("raw", PackedByteArray())
+	if raw.is_empty():
+		return false
+	if bool(meta.get("twoimg", false)):
+		var data_off := int(meta.get("data_off", 0))
+		if data_off < 0 or data_off + image.size() > raw.size():
+			return false
+		for i in image.size():
+			raw[data_off + i] = image[i]
+	else:
+		raw = image
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_buffer(raw)
+	f.close()
+	return true
+
+
+static func _write_dos33_file(
+	dsk: PackedByteArray,
+	start_t: int,
+	start_s: int,
+	data: PackedByteArray
+) -> bool:
+	var t := start_t
+	var s := start_s
+	var pos := 0
+	var seen: Dictionary = {}
+	while t != 0 and pos < data.size():
+		var key := t * 16 + s
+		if seen.has(key):
+			return false
+		seen[key] = true
+		var off := _dsk_ts_offset(t, s)
+		if off + 256 > dsk.size():
+			return false
+		var next_t := int(dsk[off + 1])
+		var next_s := int(dsk[off + 2])
+		var i := 0x0C
+		while i < 254 and pos < data.size():
+			var dt := int(dsk[off + i])
+			var ds := int(dsk[off + i + 1])
+			i += 2
+			if dt == 0:
+				break
+			var data_off := _dsk_ts_offset(dt, ds)
+			if data_off + 256 > dsk.size():
+				return false
+			for j in 256:
+				dsk[data_off + j] = data[pos] if pos < data.size() else 0
+				pos += 1
+		t = next_t
+		s = next_s
+	return pos >= data.size()
 
 
 static func _shape_bank_key(name: String) -> String:

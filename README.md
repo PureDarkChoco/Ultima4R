@@ -9,6 +9,10 @@ Maps, quests, and dialogue structure follow the original; visuals, controls, com
 이 프로젝트는 Electronic Arts 또는 원 권리자와 제휴하거나 승인받은 제품이 아닙니다.  
 This fan project is not affiliated with or endorsed by Electronic Arts or the original rights holders.
 
+![Title menu](menu.jpg)
+
+![Gameplay](gameplay.jpg)
+
 ---
 
 ## 플레이하려면

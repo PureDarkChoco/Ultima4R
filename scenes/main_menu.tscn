@@ -70,12 +70,6 @@ layout_mode = 0
 flat = true
 alignment = 0
 
-[node name="Transport" type="Button" parent="TextBlock" unique_id=739482074]
-unique_name_in_owner = true
-layout_mode = 0
-flat = true
-alignment = 0
-
 [node name="Language" type="Button" parent="TextBlock" unique_id=287318751]
 unique_name_in_owner = true
 layout_mode = 0
