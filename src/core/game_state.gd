@@ -3178,9 +3178,9 @@ func grant_unique_search_weapon(weapon_id: int, label: String) -> void:
 
 
 func grant_search_reagent(reag_id: int) -> bool:
-	## xu4 putReagentInInventory. Returns true if capped (Dropped some!).
+	## Search harvest: 4–9 (xu4 putReagentInInventory was 2–9). Returns true if capped.
 	adjust_karma_found_item()
-	var qty := reagent_qty(reag_id) + (randi() % 8) + 2
+	var qty := reagent_qty(reag_id) + (randi() % 6) + 4
 	var dropped := false
 	if qty > 99:
 		qty = 99

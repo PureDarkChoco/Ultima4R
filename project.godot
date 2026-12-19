@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Ultima IV++"
 config/description="Modernized Ultima IV remake (Godot)"
-config/version="1.3.0"
+config/version="1.3.1"
 run/main_scene="res://scenes/boot.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.png"
