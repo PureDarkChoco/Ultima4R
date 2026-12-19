@@ -37,9 +37,9 @@ const WORLD := {
 	"240,73": {"id": ID_DECEIT, "fname": "DECEIT.DNG"},
 	"91,67": {"id": ID_DESPISE, "fname": "DESPISE.DNG"},
 	"72,168": {"id": ID_DESTARD, "fname": "DESTARD.DNG"},
-	"58,102": {"id": ID_WRONG, "fname": "WRONG.DNG"},
+	"58,102": {"id": ID_SHAME, "fname": "SHAME.DNG"},
 	"156,27": {"id": ID_COVETOUS, "fname": "COVETOUS.DNG"},
-	"126,20": {"id": ID_SHAME, "fname": "SHAME.DNG"},
+	"126,20": {"id": ID_WRONG, "fname": "WRONG.DNG"},
 	"239,240": {"id": ID_HYTHLOTH, "fname": "HYTHLOTH.DNG"},
 }
 
